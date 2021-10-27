@@ -20,7 +20,6 @@ import React, {
 // import {  unmountComponentAtNode } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { FiberAbstractMeshProps, FiberAbstractMeshPropsCtor } from '../generatedProps'
-import { useAfterRender } from '../hooks/render'
 import { useScene } from '../hooks/scene'
 
 function defaultCalculatePosition(el: AbstractMesh, camera: Camera) {
@@ -288,7 +287,7 @@ const Html = forwardRef(
 
     const visible = useRef(true)
 
-    useAfterRender(() => {
+    useBeforeRender(() => {
       const camera = scene?.activeCamera
 
       if (camera && group.current) {
@@ -296,7 +295,7 @@ const Html = forwardRef(
         node.computeWorldMatrix(true)
         const vec = transform ? oldPosition.current : calculatePosition(node, camera)
 
-        el.style.display = visible.current && node.isEnabled(true) ? 'block' : 'none'
+        el.style.display = node.isEnabled(true) ? 'block' : 'none'
 
         if (
           isNaN(vec[0]) === false &&
