@@ -1,6 +1,6 @@
-import { BabylonApp, BasicCameraLightsGround, v3 } from '@react-babylonjs/extra'
+import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import React, { FC, useState } from 'react'
-import { useBeforeRender, useScene } from 'react-babylonjs'
+import { Engine, Scene, useBeforeRender, useScene } from 'react-babylonjs'
 
 type RotatingBoxProps = {
   rpm: number
@@ -14,15 +14,31 @@ const RotatingBox: FC<RotatingBoxProps> = ({ rpm }) => {
     const deltaTimeInMillis = scene.getEngine().getDeltaTime()
     setY((oldY) => oldY + (rpm / 60) * Math.PI * 2 * (deltaTimeInMillis / 1000))
   })
-  return <box name="box" size={2} position={v3(0, 1, 0)} rotation={v3(0, y, 0)} />
+  return <box name="box" size={2} position={new Vector3(0, 1, 0)} rotation={new Vector3(0, y, 0)} />
 }
 
 const App: FC = () => {
   return (
-    <BabylonApp>
-      <BasicCameraLightsGround />
-      <RotatingBox rpm={60} />
-    </BabylonApp>
+    <div style={{ flex: 1, display: 'flex' }}>
+      <Engine
+        antialias
+        adaptToDeviceRatio
+        canvasId="babylon-js"
+        renderOptions={{
+          whenVisibleOnly: true,
+        }}
+      >
+        <Scene>
+          <freeCamera
+            name="camera1"
+            position={new Vector3(0, 5, -10)}
+            setTarget={[Vector3.Zero()]}
+          />
+          <hemisphericLight name="light1" intensity={0.7} direction={new Vector3(0, 1, 0)} />
+          <RotatingBox rpm={10} />
+        </Scene>
+      </Engine>
+    </div>
   )
 }
 
